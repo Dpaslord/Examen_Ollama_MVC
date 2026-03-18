@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Estadísticas de la Tienda</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Estadísticas de la Tienda</h1>
+
+        <div class="actions">
+            <a th:href="@{/items/recommendations}" class="btn btn-info">Generar Recomendaciones (IA)</a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Resumen General</h5>
+                <p><strong>Número total de items:</strong> <span th:text="${statistics.count}"></span></p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Items con Stock Bajo (menos de 100 unidades)</h5>
+                <ul th:if="${!statistics.items.isEmpty()}">
+                    <li th:each="item : ${statistics.items}" th:text="${item.title} + ' (Stock: ' + ${item.count} + ')'"></li>
+                </ul>
+                <p th:if="${statistics.items.isEmpty()}">No hay items con stock bajo.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Fabricantes</h5>
+                <ul th:if="${!statistics.manufacturer.isEmpty()}">
+                    <li th:each="manufacturer : ${statistics.manufacturer}" th:text="${manufacturer}"></li>
+                </ul>
+                <p th:if="${statistics.manufacturer.isEmpty()}">No se encontraron fabricantes.</p>
+            </div>
+        </div>
+
+        <a th:href="@{/items}" class="btn btn-primary mt-3">Volver a la Lista</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Recomendaciones de IA</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Recomendaciones para la Tienda (IA)</h1>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Sugerencia de Ollama</h5>
+                <p class="card-text" th:text="${recommendation}"></p>
+            </div>
+        </div>
+
+        <a th:href="@{/items/statistics}" class="btn btn-secondary mt-3">Volver a Estadísticas</a>
+        <a th:href="@{/items}" class="btn btn-primary mt-3">Volver a la Lista de Items</a>
+    </div>
+</body>
+</html>

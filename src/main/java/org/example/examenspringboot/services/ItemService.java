@@ -13,8 +13,11 @@ import java.util.Optional;
 @Service
 public class ItemService {
     public final ItemsRepository itemsRepository;
-    public ItemService(ItemsRepository itemsRepository) {
+    private final LLMService lLMService;
+
+    public ItemService(ItemsRepository itemsRepository, LLMService lLMService) {
         this.itemsRepository = itemsRepository;
+        this.lLMService = lLMService;
     }
 
     public Optional<Item> findById(Integer id) {
@@ -22,8 +25,11 @@ public class ItemService {
     }
 
     public Item save(Item item) {
-        if (item.getId() != null && itemsRepository.findById(item.getId()).isPresent()) {
-            throw new ItemAlreadyExistsException("Item with id " + item.getId() + " already exists.");
+        // Para actualizaciones, el _id ya vendrá populado desde el formulario HTML.
+        // Si no tiene _id pero ya existe un elemento con el mismo "id", lanzamos la excepción,
+        // esto evita lanzar la excepción cuando es una actualización (que ya tiene _id).
+        if (item.get_id() == null && item.getId() != null && itemsRepository.findById(item.getId()).isPresent()) {
+            throw new ItemAlreadyExistsException("Este item con id " + item.getId() + " ya existe.");
         }
         return itemsRepository.save(item);
     }
@@ -55,9 +61,19 @@ public class ItemService {
             }
         }
         estadisticas.setManufacturer(manufacturers);
+        generateRecomendacionEstadisticas(estadisticas);
+
         return estadisticas;
     }
 
+    public String generateRecomendacionEstadisticas(Estadistic estadistic){
+
+        if(estadistic != null){
+            return lLMService.generateRecomendacionEstadisticas(estadistic.toString());
+        } else{
+            return "No se han encontrado estadisticas";
+        }
+    }
     public List<Item> findByCategory(String category) {
         return itemsRepository.findByCategory(category);
     }
@@ -71,4 +87,10 @@ public class ItemService {
         }
         return updatedItems;
     }
+
+    public Optional<Item> findByEAN(String ean) {
+        return itemsRepository.findByEAN(ean);
+    }
+
+
 }

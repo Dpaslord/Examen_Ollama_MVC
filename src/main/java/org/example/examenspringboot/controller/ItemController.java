@@ -1,120 +1,74 @@
 package org.example.examenspringboot.controller;
 
-import org.example.examenspringboot.exception.ItemAlreadyExistsException;
 import org.example.examenspringboot.model.Estadistic;
 import org.example.examenspringboot.model.Item;
 import org.example.examenspringboot.services.ItemService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.example.examenspringboot.services.LLMService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import java.util.List;
+@Controller
+@RequestMapping("/items")
+public class ItemController {
 
-/**
- * Controlador REST para gestionar los items de la tienda.
- */
-@RestController
-@RequestMapping("/store")
-class ItemController {
     private final ItemService itemService;
+    private final LLMService llmService;
 
-    /**
-     * Constructor del controlador.
-     *
-     * @param itemService Servicio de gestión de items.
-     */
-    public ItemController(ItemService itemService) {
+    public ItemController(ItemService itemService, LLMService llmService) {
         this.itemService = itemService;
+        this.llmService = llmService;
     }
 
-    /**
-     * Obtiene todos los items disponibles.
-     *
-     * @return Lista de todos los items.
-     */
-    @GetMapping("/items")
-    public List<Item> getAllItems() {
-        return itemService.findAll();
+    @GetMapping
+    public String getAllItems(Model model) {
+        model.addAttribute("items", itemService.findAll());
+        return "items";
     }
 
-    /**
-     * Obtiene un item por su identificador.
-     *
-     * @param id Identificador del item.
-     * @return El item encontrado o null si no existe.
-     */
-    @GetMapping("/item/{id}")
-    public Item getItemById(@PathVariable Integer id) {
-        return itemService.findById(id).orElse(null);
+    @GetMapping("/{id}")
+    public String getItemById(@PathVariable Integer id, Model model) {
+        itemService.findById(id).ifPresent(item -> model.addAttribute("item", item));
+        return "item-details";
     }
 
-    /**
-     * Obtiene una lista de items filtrados por categoría.
-     *
-     * @param category Categoría de los items a buscar.
-     * @return Lista de items que pertenecen a la categoría especificada.
-     */
-    @GetMapping("/category/{category}")
-    public List<Item> getItemsByCategory(@PathVariable String category) {
-        return itemService.findByCategory(category);
+    @GetMapping("/ean/{EAN}")
+    public String getItemByEAN(@PathVariable String EAN, Model model) {
+        itemService.findByEAN(EAN).ifPresent(item -> model.addAttribute("item", item));
+        return "item-details";
     }
 
-    /**
-     * Elimina un item por su identificador.
-     *
-     * @param id Identificador del item a eliminar.
-     * @return Respuesta vacía con estado OK.
-     */
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteItem(@PathVariable Integer id) {
-        itemService.deleteById(id);
-        return ResponseEntity.ok().build();
+    @GetMapping("/{id}/edit")
+    public String showUpdateForm(@PathVariable Integer id, Model model) {
+        itemService.findById(id).ifPresent(item -> model.addAttribute("item", item));
+        return "item-edit";
     }
 
-    /**
-     * Actualiza la categoría de un grupo de items.
-     *
-     * @param category Categoría actual de los items.
-     * @param newCategory Nueva categoría a asignar.
-     * @return Lista de items actualizados.
-     */
-    @PostMapping("/updateCategory/{category}/{newCategory}")
-    public ResponseEntity<List<Item>> updateCategory(@PathVariable String category, @PathVariable String newCategory) {
-        List<Item> updatedItems = itemService.updateCategory(category, newCategory);
-        return ResponseEntity.ok(updatedItems);
+    @PostMapping("/{id}/edit")
+    public String updateItem(@PathVariable Integer id, Item item) {
+        itemService.findById(id).ifPresent(existingItem -> item.set_id(existingItem.get_id()));
+        item.setId(id);
+        itemService.save(item);
+        return "redirect:/items";
     }
 
-    /**
-     * Guarda un nuevo item en la base de datos.
-     *
-     * @param item Objeto Item a guardar.
-     * @return El item guardado con estado CREATED.
-     */
-    @PostMapping("/items")
-    public ResponseEntity<Item> save(@RequestBody Item item) {
-        Item savedItem = itemService.save(item);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);
+    @GetMapping("/statistics")
+    public String getStatistics(Model model) {
+        model.addAttribute("statistics", itemService.estadisticas());
+        return "statistics";
     }
 
-    /**
-     * Obtiene estadísticas sobre los items.
-     *
-     * @return Objeto con las estadísticas.
-     */
-    @GetMapping("/estadisticas")
-    public Estadistic estadisticas() {
-        return itemService.estadisticas();
-    }
-
-    /**
-     * Maneja la excepción cuando un item ya existe.
-     *
-     * @param ex Excepción capturada.
-     * @return Respuesta con estado CONFLICT y mensaje de error.
-     */
-    @ExceptionHandler(ItemAlreadyExistsException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<String> handleItemAlreadyExists(ItemAlreadyExistsException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    @GetMapping("/recommendations")
+    public String getRecommendations(Model model) {
+        Estadistic stats = itemService.estadisticas();
+        String seed = "Total de items: " + stats.getCount() +
+                      ", Items con bajo stock: " + stats.getItems().size() +
+                      ", Fabricantes: " + stats.getManufacturer().size();
+        String recommendation = llmService.generateRecomendacionEstadisticas(seed);
+        model.addAttribute("recommendation", recommendation);
+        return "recommendations";
     }
 }

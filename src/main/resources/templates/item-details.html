@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Detalles del Item</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Detalles del Item</h1>
+
+        <div class="card" th:if="${item != null}">
+            <div class="card-body">
+                <h5 class="card-title" th:text="${item.title}"></h5>
+                <h6 class="card-subtitle mb-2 text-muted" th:text="${item.category}"></h6>
+                <p class="card-text">
+                    <strong>ID:</strong> <span th:text="${item.id}"></span><br/>
+                    <strong>Precio:</strong> $<span th:text="${item.price}"></span><br/>
+                    <strong>Descripción:</strong> <span th:text="${item.description}"></span><br/>
+                    <strong>Valoración:</strong> <span th:text="${item.rate}"></span>/5.0<br/>
+                    <strong>Cantidad:</strong> <span th:text="${item.count}"></span><br/>
+                    <strong>Color:</strong> <span th:text="${item.color}"></span><br/>
+                    <strong>EAN:</strong> <span th:text="${item.EAN}"></span><br/>
+                    <strong>Fabricante:</strong> <span th:text="${item.manufacturer}"></span><br/>
+                </p>
+                <a th:href="@{/items}" class="btn btn-secondary">Volver a la Lista</a>
+                <a th:href="@{/items/{id}/edit(id=${item.id})}" class="btn btn-primary">Modificar Item</a>
+            </div>
+            <img th:if="${item.image != null}" th:src="${item.image}" class="img-fluid mt-3" alt="Imagen del producto" style="max-width: 300px; height: auto;">
+        </div>
+
+        <div th:if="${item == null}">
+            <p>Item no encontrado.</p>
+            <a th:href="@{/items}" class="btn btn-primary">Volver a la Lista</a>
+        </div>
+    </div>
+</body>
+</html>

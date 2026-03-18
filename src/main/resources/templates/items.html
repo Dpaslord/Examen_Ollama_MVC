@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lista de Items</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Lista de Items</h1>
+
+        <div class="actions">
+            <a th:href="@{/items/statistics}" class="btn btn-info">Ver Estadísticas</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Precio</th>
+                    <th>Categoría</th>
+                    <th>EAN</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.id}"></td>
+                    <td th:text="${item.title}"></td>
+                    <td th:text="${item.price}"></td>
+                    <td th:text="${item.category}"></td>
+                    <td th:text="${item.EAN}"></td>
+                    <td>
+                        <a th:href="@{/items/{id}(id=${item.id})}" class="btn btn-primary">Detalles</a>
+                        <a th:href="@{/items/ean/{ean}(ean=${item.EAN})}" class="btn btn-primary" th:if="${item.EAN != null}">Detalles por EAN</a>
+                        <a th:href="@{/items/{id}/edit(id=${item.id})}" class="btn btn-secondary">Modificar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
